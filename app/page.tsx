@@ -1,65 +1,357 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useState } from "react";
+import TableComp from "./components/TableComp";
 
 export default function Home() {
+  type CompanyType = {
+    name: string;
+    catchPhrase: string;
+    bs: string;
+  };
+
+  type UserType = {
+    id: number;
+    name: string;
+    email: string;
+    phone: string;
+    company: CompanyType;
+  };
+  const [search, setSearch] = useState<string>("");
+  const [tableDat, setTableDat] = useState<Array<UserType>>([]);
+  const [filteredTableDat, setFilteredTableDat] = useState<Array<UserType>>([]);
+
+  console.log("sssssss", filteredTableDat);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const res = await fetch("https://jsonplaceholder.typicode.com/users");
+      const data = await res.json();
+      setTableDat(data);
+    };
+    fetchData();
+  }, []);
+
+  const searchFunc = () => {
+    const companyNames = tableDat.filter((user) =>
+      user.name.toLowerCase().includes(search.toLowerCase()),
+    );
+    setFilteredTableDat(companyNames);
+  };
+
+  const searchFuncClr = () => {
+    setSearch("");
+    setFilteredTableDat([]);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div
+      style={{
+        backgroundColor: "white",
+        width: "100%",
+        height: "100vh",
+        padding: "20px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "10px",
+      }}
+    >
+      {/* // Navbar */}
+      <div
+        style={{
+          height: "100px",
+          width: "100%",
+          borderColor: "#D3D3D3",
+          borderWidth: "1px",
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          padding: "10px",
+          borderRadius: "5px",
+          backgroundColor: "#f4e4c0",
+          boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.2)",
+        }}
+      >
+        <div
+          style={{
+            width: "10%",
+            height: "30px",
+            borderColor: "#D3D3D3",
+            borderWidth: "1px",
+            borderRadius: "5px",
+            textAlign: "center",
+          }}
+        >
+          logo
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <div style={{ width: "80%", gap: "10px", display: "flex" }}>
+          <input
+            style={{
+              borderColor: "#b0aeae",
+              borderWidth: "1px",
+              borderRadius: "5px",
+            }}
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value.toString())}
+          ></input>
+          <button
+            style={{
+              background: "#36304a",
+              color: "white",
+              padding: "5px",
+              borderRadius: "5px",
+            }}
+            onClick={() => {
+              searchFunc();
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Search
+          </button>
+          <button
+            style={{
+              background: "#36304a",
+              color: "white",
+              padding: "5px",
+              borderRadius: "5px",
+            }}
+            onClick={() => {
+              searchFuncClr();
+            }}
           >
-            Documentation
-          </a>
+            Clear
+          </button>
         </div>
-      </main>
+        <div
+          style={{
+            height: "50px",
+            width: "50px",
+            borderRadius: "50%",
+            borderColor: "black",
+            borderWidth: "1px",
+            justifyContent: "center",
+            alignItems: "center",
+            display: "flex",
+            backgroundColor: "#36304a",
+            color: "white",
+          }}
+        >
+          A
+        </div>
+      </div>
+      {/* body */}
+      <div
+        style={{
+          padding: "10px",
+          width: "100%",
+          borderColor: "#D3D3D3",
+          height: "90vh",
+          borderWidth: "1px",
+          borderRadius: "5px",
+          backgroundColor: "#f4e4c0",
+        }}
+      >
+        {/* heading */}
+        <div style={{ fontWeight: "bold", fontSize: "20px" }}>
+          Users Directory
+        </div>
+        {/* table */}
+        <table
+          style={{
+            width: "100%",
+            borderWidth: "1px",
+            borderColor: "#D3D3D3",
+            borderStyle: "solid",
+            marginTop: "10px",
+            borderRadius: "10px",
+            boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.2)",
+            borderCollapse: "separate",
+            borderSpacing: "0",
+            backgroundColor: "white",
+          }}
+        >
+          <thead>
+            <tr>
+              <th
+                style={{
+                  width: "10%",
+                  backgroundColor: "#36304a",
+                  color: "white",
+                  padding: "10px",
+                  borderRadius: "10px 0 0 0",
+                }}
+              >
+                id
+              </th>
+              <th
+                style={{
+                  width: "10%",
+                  backgroundColor: "#36304a",
+                  color: "white",
+                }}
+              >
+                Name
+              </th>
+              <th
+                style={{
+                  width: "10%",
+                  backgroundColor: "#36304a",
+                  color: "white",
+                }}
+              >
+                Email
+              </th>
+              <th
+                style={{
+                  width: "10%",
+                  backgroundColor: "#36304a",
+                  color: "white",
+                }}
+              >
+                Phone
+              </th>
+              <th
+                style={{
+                  width: "10%",
+                  backgroundColor: "#36304a",
+                  color: "white",
+                  borderRadius: "0 10px 0 0",
+                }}
+              >
+                Company name
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {/* <tr>
+              <td style={{ width: "10%", textAlign: "center", padding: "5px" }}>
+                1
+              </td>
+              <td style={{ width: "10%", textAlign: "center", padding: "5px" }}>
+                shamil
+              </td>
+              <td style={{ width: "10%", textAlign: "center", padding: "5px" }}>
+                shamil@gmail
+              </td>
+              <td style={{ width: "10%", textAlign: "center", padding: "5px" }}>
+                123545
+              </td>
+              <td style={{ width: "10%", textAlign: "center", padding: "5px" }}>
+                Company A
+              </td>
+            </tr> */}
+
+            {/* <TableComp
+              filteredTableDat={filteredTableDat}
+              tableDat={tableDat}
+            /> */}
+
+            {filteredTableDat.length > 0
+              ? filteredTableDat.map((dat: UserType) => {
+                  return (
+                    <tr key={dat.id}>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.id}
+                      </td>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.name}
+                      </td>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.email}
+                      </td>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.phone}
+                      </td>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.company?.name || ""}
+                      </td>
+                    </tr>
+                  );
+                })
+              : tableDat.map((dat: UserType) => {
+                  return (
+                    <tr key={dat.id}>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.id}
+                      </td>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "left",
+                          padding: "10px",
+                          alignContent: "center",
+                        }}
+                      >
+                        {dat.name}
+                      </td>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.email}
+                      </td>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.phone}
+                      </td>
+                      <td
+                        style={{
+                          width: "10%",
+                          textAlign: "center",
+                          padding: "10px",
+                        }}
+                      >
+                        {dat.company?.name || ""}
+                      </td>
+                    </tr>
+                  );
+                })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
